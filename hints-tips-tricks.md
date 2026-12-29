@@ -35,6 +35,8 @@ git push --force
 ## Formatting USB drives
 
 ```bash
+# lsblk to get the /sda /sdb stuff
+lsblk -o name,label,fstype,uuid,type 
 sudo mkfs.exfat -n "gordon" /dev/sda1
 sudo mkfs.exfat -n "ramsey" /dev/sdb1
 ```
