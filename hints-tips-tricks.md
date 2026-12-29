@@ -132,7 +132,7 @@ sudo vi $AUTOLOGIN_FILE
 
 Output of what it normally looks like
 ```bash
-# $ sed -n 1,6p $AUTOLOGIN_FILE
+$ sed -n 1,6p $AUTOLOGIN_FILE
 # [Autologin]
 # Relogin=false
 # Session=plasmax11
@@ -141,15 +141,14 @@ Output of what it normally looks like
 
 ## Creating autostarting scripts for tmux
 
-On next startup, this will create a file under `$/.config/autostart` called `tmux-starter.sh.desktop` with the startup information, and move the script itself to `~/.config/old-autostart-scripts`.
+On next startup, this will create a file under `~/.config/autostart` called `tmux-starter.sh.desktop` with the startup information, and move the script itself to `~/.config/old-autostart-scripts`.
 
 ```bash
 mkdir -p ~/.config/autostart-scripts/
 cat << 'EOF' > ~/.config/autostart-scripts/tmux-starter.sh
 #!/bin/bash
 
-# Assumes MySpecialBlueProfile profile exists.
-konsole --profile MySpecialBlueProfile -e tmux new -A -s "DEFAULT_SESH_${RANDOM}" -d -c "$HOME" \; split-window -h -c "$HOME/git" \; split-window -c "$HOME/scripts" \; split-window -c "$HOME/Dropbox" \; select-layout tiled \; attach-session
+konsole -e tmux new -A -s "DEFAULT_SESH_${RANDOM}" -d -c "$HOME" \; split-window -h -c "$HOME/git" \; split-window -c "$HOME/scripts" \; split-window -c "$HOME/Dropbox" \; select-layout tiled \; attach-session
 EOF
 
 chmod +x ~/.config/autostart-scripts/tmux-starter.sh
@@ -161,7 +160,9 @@ konsole -e tmux new -A -s "DEFAULT_SESH_8675309" -d -c "$HOME/git_p" "agy" \; sp
 ```
 
 ## SSH configuration updates
+
 Experimental: Not confirmed
+Latest status: Seems to work
 May need to add IdentityFile references under Host * instead, but this should work.
 ```
 Host github.com
