@@ -252,20 +252,22 @@ chmod 700 ~/.ssh        # Secure directory permissions
 Generate the keys needed for your "identity"
 
 ```sh
-ssh-keygen -t ed25519 -C "git@github.com" -f ~/.ssh/id_ed25519_github
+# Don't use ed25519 as of December 2026; per NSA key is no longer secure.
+# OLD: ssh-keygen -t ed25519 -C "git@github.com" -f ~/.ssh/id_ed25519_github
+sudo ssh-keygen -t ecdsa -b 384 -f ~/.ssh/id_ecdsa384_github
 
 # You'll see prompts:
-# Enter file in which to save the key (/home/you/.ssh/id_ed25519): ~/.ssh/id_ed25519_github
+# Enter file in which to save the key (/home/you/.ssh/id_ecdsa384_github): ~/.ssh/id_ecdsa384_github
 # Press Enter to accept the default, or choose a specific name, e.g.:
-# ~/.ssh/id_ed25519_github
+# ~/.ssh/id_ecdsa384_github
 
 # Enter passphrase (empty for no passphrase): Abby + nick, no space, camel.
 # For GitHub, use a passphrase unless you have a good reason not to.
 # This protects the private key if your machine is compromised.
 # That creates:
-# Private key: ~/.ssh/id_ed25519_github
-# Public key: ~/.ssh/id_ed25519_github.pub
-cat ~/.ssh/id_ed25519_github.pub
+# Private key: ~/.ssh/id_ecdsa384_github
+# Public key: ~/.ssh/id_ecdsa384_github.pub
+cat ~/.ssh/id_ecdsa384_github.pub
 
 ### Github side
 # 2. Add the key to GitHub
@@ -279,26 +281,36 @@ cat ~/.ssh/id_ed25519_github.pub
 
 ### Test
 # This might need -k
-ssh-add -k ~/.ssh/id_ed25519_github
+ssh-add -k ~/.ssh/id_ecdsa384_github
 ssh -T git@github.com # "Hi username! You've successfully authenticated, but GitHub does not provide shell access."
 
 # --- Create / edit your authorized_keys file ---
 # Paste your public key into this file
 {
-cat ~/.ssh/id_ed25519_github.pub
+cat ~/.ssh/id_ecdsa384_github.pub
 echo ""
 } >> ~/.ssh/authorized_keys
 # Verify
 cat ~/.ssh/authorized_keys
 
 # --- Create / edit your SSH Config file ---
-cat << EOF >> ~/.ssh/config
+# This adds it to the top of the file by:
+# 1. creating a temporary file
+# 2. copying the ssh config contents to that file
+# 3. Adding the new stuff via heredoc to the start of the file
+# 4. copying the contents of the temporary file to the config file
+# In theory shouldn't require the chmod 600 step, but it doesn't hurt to be extra sure.
+tmp=$(mktemp "/tmp/ssh_conf.XXXXXXXX")
+cat - ~/.ssh/config > "$tmp" << 'EOF'
 Host github.com
     ForwardX11 no
     AddKeysToAgent yes
-    IdentityFile ~/.ssh/id_ed25519_github
+    IdentityFile ~/.ssh/id_ecdsa384_github
+
 EOF
-# Move this to the top of the file
+cat "$tmp" > ~/.ssh/config
+chmod 600 ~/.ssh/config
+rm "$tmp"
 
 # --- Secure the key file ---
 chmod 600 ~/.ssh/authorized_keys
