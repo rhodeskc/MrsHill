@@ -252,8 +252,9 @@ chmod 700 ~/.ssh        # Secure directory permissions
 Generate the keys needed for your "identity"
 
 ```sh
-# Don't use ed25519 as of December 2026; per NSA key is no longer secure.
+# Don't use ed25519 as of December 2026; per NSA key is no longer considered secure without a passkey.
 # OLD: ssh-keygen -t ed25519 -C "git@github.com" -f ~/.ssh/id_ed25519_github
+# Keygen using ECDSA P-384
 sudo ssh-keygen -t ecdsa -b 384 -f ~/.ssh/id_ecdsa384_github
 
 # You'll see prompts:
